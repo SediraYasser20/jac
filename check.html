@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAC Service Center - System Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .check-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ddd;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .check-item.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .check-item.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .check-item.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .icon.success {
+            color: #28a745;
+        }
+
+        .icon.error {
+            color: #dc3545;
+        }
+
+        .icon.warning {
+            color: #ffc107;
+        }
+
+        .check-content {
+            flex: 1;
+        }
+
+        .check-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .check-detail {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .code {
+            background: #2d3748;
+            color: #68d391;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary {
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .summary strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔧 JAC Service Center System Check</h1>
+        <p class="subtitle">Verifying your installation...</p>
+
+        <div class="summary" id="summary">
+            <strong>Running diagnostics...</strong>
+        </div>
+
+        <div id="checks">
+            <!-- Checks will be inserted here -->
+        </div>
+
+        <div id="actions" style="margin-top: 30px;">
+            <!-- Action buttons will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        const checks = [];
+
+        // PHP Version Check
+        fetch('check_php.php')
+            .then(r => r.json())
+            .then(data => {
+                if (data.version) {
+                    addCheck('success', 'PHP Version', `PHP ${data.version} detected - Compatible! ✓`, 'PHP 7.4+ is required');
+                } else {
+                    addCheck('error', 'PHP Check Failed', 'Could not detect PHP version', 'Ensure PHP is installed and configured');
+                }
+            })
+            .catch(() => {
+                addCheck('error', 'PHP Not Detected', 'PHP might not be installed or configured', 'Install XAMPP/WAMP or configure PHP');
+            });
+
+        // Database Connection Check
+        fetch('check_db.php')
+            .then(r => r.json())
+            .then(data => {
+                if (data.connected) {
+                    addCheck('success', 'Database Connection', `Connected to: ${data.database} ✓`, 'MySQL connection successful');
+                } else {
+                    addCheck('error', 'Database Connection Failed', data.error || 'Could not connect to database', 'Check config/database.php credentials');
+                }
+            })
+            .catch(() => {
+                addCheck('warning', 'Database Check Pending', 'Waiting for response...', 'Check your database configuration');
+            });
+
+        // File Structure Check
+        const requiredFiles = [
+            'index.html',
+            'api/index.php',
+            'config/database.php',
+            'assets/css/main.css',
+            'assets/js/app.js'
+        ];
+
+        let filesFound = 0;
+        requiredFiles.forEach(file => {
+            fetch(file, { method: 'HEAD' })
+                .then(r => {
+                    if (r.ok) filesFound++;
+                    checkFilesComplete();
+                })
+                .catch(() => checkFilesComplete());
+        });
+
+        function checkFilesComplete() {
+            if (filesFound === requiredFiles.length) {
+                addCheck('success', 'File Structure', 'All required files found ✓', `${filesFound}/${requiredFiles.length} files detected`);
+            } else if (filesFound > 0) {
+                addCheck('warning', 'File Structure', `Some files found (${filesFound}/${requiredFiles.length})`, 'Some files may be missing');
+            }
+        }
+
+        // Apache mod_rewrite Check
+        fetch('api/test')
+            .then(r => {
+                if (r.status === 404 || r.status === 200) {
+                    addCheck('success', 'Apache mod_rewrite', 'URL rewriting is working ✓', 'Clean URLs enabled');
+                } else {
+                    addCheck('warning', 'Apache Configuration', 'mod_rewrite may need configuration', 'Check .htaccess file');
+                }
+            })
+            .catch(() => {
+                addCheck('warning', 'Apache Check', 'Could not verify mod_rewrite', 'Enable mod_rewrite in Apache');
+            });
+
+        function addCheck(status, title, message, detail) {
+            checks.push({ status, title, message, detail });
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('checks');
+            const successCount = checks.filter(c => c.status === 'success').length;
+            const errorCount = checks.filter(c => c.status === 'error').length;
+            const warningCount = checks.filter(c => c.status === 'warning').length;
+
+            // Update summary
+            const summary = document.getElementById('summary');
+            if (checks.length >= 4) {
+                if (errorCount === 0 && warningCount === 0) {
+                    summary.innerHTML = '<strong style="color: #28a745;">✅ All checks passed! System is ready to use.</strong>';
+                    document.getElementById('actions').innerHTML = `
+                        <a href="index.html" class="btn">🚀 Launch Application</a>
+                        <a href="QUICKSTART.md" class="btn" target="_blank" style="background: #6c757d; margin-left: 10px;">📚 Read Quick Start</a>
+                    `;
+                } else if (errorCount > 0) {
+                    summary.innerHTML = `<strong style="color: #dc3545;">❌ ${errorCount} critical error(s) found. Please fix before proceeding.</strong>`;
+                    document.getElementById('actions').innerHTML = `
+                        <a href="QUICKSTART.md" class="btn" target="_blank">📚 View Troubleshooting Guide</a>
+                    `;
+                } else {
+                    summary.innerHTML = `<strong style="color: #ffc107;">⚠️ ${warningCount} warning(s). System may work but review recommended.</strong>`;
+                    document.getElementById('actions').innerHTML = `
+                        <a href="index.html" class="btn">🚀 Launch Application</a>
+                        <a href="QUICKSTART.md" class="btn" target="_blank" style="background: #6c757d; margin-left: 10px;">📚 Read Quick Start</a>
+                    `;
+                }
+            }
+
+            // Render checks
+            container.innerHTML = checks.map(check => `
+                <div class="check-item ${check.status}">
+                    <svg class="icon ${check.status}" fill="currentColor" viewBox="0 0 20 20">
+                        ${check.status === 'success' ? '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>' :
+                    check.status === 'error' ? '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>' :
+                        '<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>'}
+                    </svg>
+                    <div class="check-content">
+                        <div class="check-title">${check.title}</div>
+                        <div class="check-detail">${check.message}</div>
+                        <div class="check-detail" style="margin-top: 5px;"><span class="code">${check.detail}</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>

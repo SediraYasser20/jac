@@ -1,0 +1,292 @@
+/* ========== DOLIBARR-STYLE INVOICE INTERFACE ========== */
+
+/* Statistics Bar */
+.dolibarr-stats-bar {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem;
+    border-right: 1px solid var(--gray-200);
+}
+
+.stat-item:last-child {
+    border-right: none;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.stat-value.stat-draft {
+    color: var(--primary);
+}
+
+.stat-value.stat-validated {
+    color: var(--info);
+}
+
+.stat-value.stat-paid {
+    color: var(--success);
+}
+
+.stat-value.stat-success {
+    color: var(--success);
+}
+
+/* Dolibarr Card */
+.dolibarr-card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Dolibarr Table */
+.dolibarr-table-container {
+    overflow-x: auto;
+    background: white;
+}
+
+.dolibarr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.dolibarr-table thead {
+    background: #f8f9fa;
+    border-bottom: 2px solid var(--gray-300);
+}
+
+.dolibarr-table th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--gray-700);
+    text-transform: none;
+    letter-spacing: normal;
+    border-bottom: 2px solid var(--gray-300);
+}
+
+.dolibarr-table td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+    color: var(--gray-700);
+    vertical-align: middle;
+}
+
+.dolibarr-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.dolibarr-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.dolibarr-table tbody tr:nth-child(even) {
+    background: white;
+}
+
+.dolibarr-table tbody tr:nth-child(even):hover {
+    background-color: #f8f9fa;
+}
+
+/* Invoice Reference Link */
+.invoice-ref {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.invoice-ref:hover {
+    text-decoration: underline;
+}
+
+/* Client Info */
+.client-info strong {
+    color: var(--gray-900);
+    font-weight: 500;
+}
+
+/* Dolibarr Status Badges */
+.dolibarr-status-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.dolibarr-status-badge.status-draft {
+    background: #e3e8ef;
+    color: #5a6c7d;
+}
+
+.dolibarr-status-badge.status-validated {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.dolibarr-status-badge.status-partially_paid {
+    background: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.dolibarr-status-badge.status-paid {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.dolibarr-status-badge.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Action Buttons */
+.dolibarr-actions {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+    align-items: center;
+}
+
+.action-btn {
+    background: transparent;
+    border: 1px solid var(--gray-300);
+    color: var(--gray-600);
+    padding: 0.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-btn:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-400);
+    color: var(--gray-900);
+}
+
+.action-btn.action-validate {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.action-btn.action-validate:hover {
+    background: var(--success);
+    color: white;
+}
+
+.action-btn.action-payment {
+    color: var(--info);
+    border-color: var(--info);
+}
+
+.action-btn.action-payment:hover {
+    background: var(--info);
+    color: white;
+}
+
+.action-btn.action-delete {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.action-btn.action-delete:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* Invoice Checkbox */
+.invoice-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .dolibarr-stats-bar {
+        gap: 0.5rem;
+    }
+
+    .stat-item {
+        padding: 0.5rem;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .dolibarr-table th,
+    .dolibarr-table td {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .dolibarr-stats-bar {
+        flex-direction: column;
+    }
+
+    .stat-item {
+        border-right: none;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+}
+/* Property Table (for View Invoice) */
+.dolibarr-prop-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dolibarr-prop-table td {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 0.875rem;
+}
+
+.dolibarr-prop-table tr:last-child td {
+    border-bottom: none;
+}
+
+.dolibarr-prop-table td:first-child {
+    color: var(--gray-500);
+    width: 40%;
+}
+
+.dolibarr-prop-table td:last-child {
+    color: var(--gray-900);
+    text-align: right;
+}
